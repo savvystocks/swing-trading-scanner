@@ -1,6 +1,6 @@
 # Paper lab scoreboard (OANDA practice, paper only)
 
-Updated Sat 28 Nov 03:55 UK.
+Updated Sun 29 Nov 22:03 UK.
 
 S26X (pin bar / engulfing at daily support or resistance, seven USD pairs):
 - model trades closed: 0, total +0.00 R

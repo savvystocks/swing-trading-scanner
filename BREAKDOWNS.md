@@ -1444,3 +1444,10 @@ include the short's own fill poll.
 - Root cause: GitHub Actions' scheduler queues schedule events and can delay or drop them under load; the book's only trigger was that schedule, and its 2-hour late-run guard (right for fill fidelity) turned the delay into a silent miss.
 - Fix: the VPS starts the job on time. scripts/fx_tick.sh, run by the VPS cron at the four schedule minutes, pushes reports/fx_alerts/tick/last_tick.txt from its own sparse clone; the workflow now also runs on a push to that path, and the veto runs on workflow_run after each alerts run; the schedules stay as backup (this commit).
 - Lesson: a GitHub schedule is a best-effort heartbeat, not a clock; any job with a deadline needs a trigger we control (the engine already learned this with cron-job.org in August), and a check of the first night's run times, not only that the run appeared.
+
+## 2026-12-05 - a queued paper-book run worked from a stale record (latent duplicate practice order)
+- What broke: on 2026-12-03 GitHub fired the paper-lab schedule on time at 22:03 UTC, the same minute as the VPS tick run. The concurrency group made the second run wait, but it then checked out the commit that had triggered it, from before the first run saved its record, ran the books again on that stale state and failed on a rebase conflict in reports/paper_lab (run 47213302439). Nothing was lost because the first run had saved the same scan, but at an order minute the stale run would have seen a due trade with no practice order and placed a second one. fx_s26_alerts.yml and fx_s26_veto.yml had the same exposure.
+- Root cause: actions/checkout defaults to the triggering event's commit (github.sha), not the branch tip at the time the job starts; the tick fix of 2026-11-27 made on-time duplicates of the schedule possible.
+- Fix: the three paper-book workflows check out ref main, so a queued run starts from the record the run before it pushed and finds the work already done (this commit).
+- Lesson: any job that reads and writes a state file in the repo must check out the branch tip, not the trigger commit, whenever two triggers can fire for the same slot.
+

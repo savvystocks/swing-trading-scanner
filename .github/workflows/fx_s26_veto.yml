@@ -15,6 +15,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Each run checks out the tip of main when it starts, not the commit that triggered it, so a run that waited in the
+# concurrency queue sees the record the run before it saved (BREAKDOWNS 2026-12-05).
 concurrency:
   group: fx-s26-veto
   cancel-in-progress: false
@@ -24,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Dossiers without a verdict
         id: pending
         run: python3 scripts/fx_veto_run.py --pending >> "$GITHUB_OUTPUT"
